@@ -152,12 +152,13 @@ details ul { margin: 8px 0 0; padding-left: 18px; color: var(--ink-2); font-size
   <header class="top">
     <div>
       <h1>Simulatore <span>bonus oro</span></h1>
-      <p class="sub">Ciclo one-shot su XAUUSD: conto A long con bonus, conto B short senza bonus, lotti calcolati per chiudere in utile sia al take profit sia allo stop-out di A. Nella seconda scheda trovi il simulatore di sequenze.</p>
+      <p class="sub">Ciclo one-shot su XAUUSD: conto A long con bonus, conto B short senza bonus, lotti calcolati per chiudere in utile sia al take profit sia allo stop-out di A. La scheda "Ciclo a più colpi" brucia A in 2–4 colpi con lotti fissi; "Sequenze bonus" è il simulatore di sequenze.</p>
     </div>
   </header>
 
   <nav class="tabs" aria-label="Modalità del simulatore">
     <a href="#oro" id="tab-oro" class="tab">Ciclo one-shot oro</a>
+    <a href="#colpi" id="tab-colpi" class="tab">Ciclo a più colpi</a>
     <a href="#sequenze" id="tab-seq" class="tab">Sequenze bonus</a>
   </nav>
 
@@ -361,6 +362,107 @@ details ul { margin: 8px 0 0; padding-left: 18px; color: var(--ink-2); font-size
             <li>Capitale prelevabile = somma dei balance positivi (bonus escluso). Risultato = prelevabile − capitale iniziale.</li>
             <li>Probabilità di una sequenza = prodotto delle probabilità dei trade effettivamente giocati (A vince con P, B con P in modalità indipendente). Le sequenze interrotte prima della fine sono contate una volta sola.</li>
             <li>Risultati teorici: non includono spread, slippage, swap né le condizioni contrattuali del bonus (requisiti di volume, divieto di hedging tra conti o broker, annullamento dei profitti), che possono rendere il bonus non utilizzabile o i profitti non prelevabili.</li>
+          </ul>
+        </details>
+      </section>
+    </main>
+  </div>
+
+  <div class="layout" id="view-colpi" hidden>
+    <aside class="ctrl" aria-label="Parametri ciclo a più colpi">
+      <fieldset>
+        <legend>Conto A <span class="tag">long · bonus</span></legend>
+        <div class="grid2">
+          <div class="field"><label for="c-ccy">Valuta del conto</label>
+            <select id="c-ccy"><option value="USD">USD</option><option value="EUR">EUR</option></select></div>
+          <div class="field"><label for="c-N">Colpi per bruciare A</label>
+            <select id="c-N"><option value="1">1 colpo</option><option value="2">2 colpi</option><option value="3">3 colpi</option><option value="4">4 colpi</option></select></div>
+          <div class="field"><label for="c-D">Deposito A</label><div class="inwrap"><input id="c-D" type="number" min="1" step="5"><span class="unit c-cur">$</span></div></div>
+          <div class="field"><label for="c-bonus">Bonus</label><div class="inwrap"><input id="c-bonus" type="number" min="0" step="5"><span class="unit">%</span></div></div>
+          <div class="field"><label for="c-LA">Lotti A</label><input id="c-LA" type="number" min="0.01" step="0.01"></div>
+          <div class="field"><label for="c-levA">Leva A (1:x)</label><input id="c-levA" type="number" min="1" step="50"></div>
+          <div class="field"><label for="c-soA">Stop-out A</label><div class="inwrap"><input id="c-soA" type="number" min="0" max="100" step="5"><span class="unit">%</span></div></div>
+        </div>
+        <label class="check"><input type="checkbox" id="c-autoD"> Deposito automatico: A si brucia esattamente nei colpi scelti</label>
+      </fieldset>
+      <fieldset>
+        <legend>Conto B <span class="tag">short · senza bonus</span></legend>
+        <div class="grid2">
+          <div class="field"><label for="c-DB">Capitale B</label><div class="inwrap"><input id="c-DB" type="number" min="1" step="50"><span class="unit c-cur">$</span></div></div>
+          <div class="field"><label for="c-levB">Leva B (1:x)</label><input id="c-levB" type="number" min="1" step="50"></div>
+          <div class="field"><label for="c-soB">Stop-out B</label><div class="inwrap"><input id="c-soB" type="number" min="0" max="100" step="5"><span class="unit">%</span></div></div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Oro XAUUSD <span class="tag">100 oz/lotto</span></legend>
+        <div class="grid2">
+          <div class="field"><label for="c-P0">Prezzo di entrata</label><div class="inwrap"><input id="c-P0" type="number" min="1" step="1"><span class="unit">$</span></div></div>
+          <div class="field"><label for="c-fx">Cambio EUR/USD</label><input id="c-fx" type="number" min="0.5" step="0.01"></div>
+          <div class="field"><label for="c-SL">Stop loss A</label><div class="inwrap"><input id="c-SL" type="number" min="0.1" step="0.5"><span class="unit">$</span></div></div>
+          <div class="field"><label for="c-TP">Take profit A</label><div class="inwrap"><input id="c-TP" type="number" min="0.1" step="0.5"><span class="unit">$</span></div></div>
+          <div class="field"><label for="c-sp">Spread per conto</label><div class="inwrap"><input id="c-sp" type="number" min="0" step="0.01"><span class="unit">$</span></div></div>
+          <div class="field"><label for="c-p">Probabilità TP</label><div class="inwrap"><input id="c-p" type="number" min="1" max="99" step="1"><span class="unit">%</span></div></div>
+        </div>
+        <label class="check"><input type="checkbox" id="c-autop"> Probabilità automatica (prezzo senza tendenza)</label>
+      </fieldset>
+      <fieldset>
+        <legend>Lotti di B per colpo</legend>
+        <label class="check"><input type="checkbox" id="c-manual"> Imposta i lotti di B a mano</label>
+        <div class="grid2" id="c-LBs"></div>
+        <button type="button" id="c-reset">Ripristina valori</button>
+      </fieldset>
+    </aside>
+
+    <main class="res">
+      <div class="banner" id="c-banner" hidden></div>
+      <section class="kpis" id="c-kpis" aria-label="Sintesi ciclo a più colpi"></section>
+
+      <section class="card">
+        <div class="cardhead"><h2>Ordini colpo per colpo</h2><span class="note">Il ciclo finisce al primo TP di A oppure quando A si brucia</span></div>
+        <div class="tablewrap"><table id="c-orders"><thead></thead><tbody></tbody></table></div>
+      </section>
+
+      <section class="card">
+        <div class="cardhead"><h2>Esiti possibili del ciclo</h2></div>
+        <div class="tablewrap"><table id="c-out"><thead></thead><tbody></tbody></table></div>
+        <p class="note" id="c-bnote" style="margin: 8px 0 0;"></p>
+      </section>
+
+      <section class="card">
+        <div class="cardhead"><h2>Gioca colpo per colpo</h2><span class="note" id="c-gstate"></span></div>
+        <div class="btnrow" style="margin-bottom: 10px;">
+          <button type="button" class="primary" id="c-gTP">TP di A</button>
+          <button type="button" id="c-gSL">SL di A</button>
+          <button type="button" id="c-gRand">Colpo casuale</button>
+          <button type="button" id="c-gCycle">Ciclo casuale</button>
+          <button type="button" id="c-gReset">Azzera gioco</button>
+        </div>
+        <div class="kpis" id="c-gkpis" style="margin-bottom: 10px;"></div>
+        <div class="tablewrap" style="max-height: 360px;"><table id="c-glog"><thead></thead><tbody></tbody></table></div>
+      </section>
+
+      <section class="card">
+        <div class="cardhead"><h2>Simulazione di molti cicli</h2>
+          <div class="toolbar">
+            <label class="note" for="c-K">Cicli</label><select id="c-K"><option>20</option><option selected>50</option><option>100</option><option>250</option></select>
+            <button type="button" id="c-mc">Nuova simulazione</button>
+          </div>
+        </div>
+        <div id="c-chart"></div>
+        <div class="legend"><span>Asse orizzontale: numero di cicli</span><span><i style="background:var(--accent)"></i>Una simulazione evidenziata</span><span><i style="background:var(--ink-2)"></i>Altre 24 simulazioni</span></div>
+        <div class="tablewrap" style="margin-top: 10px;"><table id="c-mcstats"><thead></thead><tbody></tbody></table></div>
+      </section>
+
+      <section class="card">
+        <details>
+          <summary>Regole di calcolo</summary>
+          <ul>
+            <li>A long con lotti fissi, TP e SL in dollari sul prezzo. A ogni SL l'equity di A scende; al colpo in cui l'equity arriva allo stop-out (equity ≤ stop-out % × margine) A si chiude prima dello SL e il credito residuo è perso.</li>
+            <li>Deposito automatico: il più alto deposito con cui A si brucia esattamente al colpo scelto. Se il deposito è più alto, dopo l'ultimo colpo A non è bruciato e il ciclo finisce comunque.</li>
+            <li>B short chiude allo stesso prezzo di A a ogni colpo. I lotti di B di ogni colpo sono scelti per rendere uguali i risultati di tutti gli esiti (massimo del risultato minimo), poi arrotondati a 0,01.</li>
+            <li>Risultato del ciclo = variazione del capitale prelevabile di A (bonus escluso) + variazione di B, spread compresi. Dopo ogni ciclo si riportano A al deposito e B al capitale iniziale con trasferimenti tra i conti; dopo un bruciato si fa un nuovo deposito su A con nuovo bonus.</li>
+            <li>Probabilità automatica: con prezzo senza tendenza P(TP) = distanza dello stop ÷ (distanza dello stop + TP). La probabilità manuale serve per provare mercati con tendenza.</li>
+            <li>Non sono inclusi swap, slippage, gap né le regole del bonus (rimozione quando l'equity arriva al suo livello, cancellazione al prelievo, divieto di hedging tra broker): ognuna può annullare il risultato.</li>
           </ul>
         </details>
       </section>
@@ -884,13 +986,274 @@ details ul { margin: 8px 0 0; padding-left: 18px; color: var(--ink-2); font-size
 
   // schede
   function route() {
-    const seq = location.hash === "#sequenze";
-    $("view-oro").hidden = seq; $("view-seq").hidden = !seq;
-    $("tab-oro").setAttribute("aria-current", seq ? "false" : "page");
-    $("tab-seq").setAttribute("aria-current", seq ? "page" : "false");
+    const h = location.hash === "#sequenze" ? "seq" : location.hash === "#colpi" ? "colpi" : "oro";
+    for (const k of ["oro", "seq", "colpi"]) { $("view-" + k).hidden = h !== k; $("tab-" + k).setAttribute("aria-current", h === k ? "page" : "false"); }
   }
   window.addEventListener("hashchange", route);
   route();
+  writeInputs();
+  render();
+})();
+</script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const DEF = { ccy: "USD", N: 2, D: 1470, autoD: true, bonus: 25, LA: 0.35, levA: 500, soA: 30, DB: 1750, levB: 1000, soB: 50,
+    P0: 3620, fx: 1.16, SL: 25, TP: 12.5, sp: 0.20, p: 67, autop: true, manual: false, LB: [0.33, 0.27, 0.25, 0.25] };
+  const KEY = "bonus-colpi-v1";
+  const NUMS = ["D", "bonus", "LA", "levA", "soA", "DB", "levB", "soB", "P0", "fx", "SL", "TP", "sp", "p"];
+  let S = (() => { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.D) return { ...DEF, ...s }; } catch (e) {} return { ...DEF, LB: [...DEF.LB] }; })();
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+  const nf = (d) => new Intl.NumberFormat("it-IT", { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: "always" });
+  const N0 = nf(0), N2 = nf(2);
+  const cur = () => (S.ccy === "EUR" ? "€" : "$");
+  const money = (v) => (v < -0.5 ? "−" : "") + cur() + N0.format(Math.abs(v));
+  const smoney = (v) => (v >= 0.5 ? "+" : v <= -0.5 ? "−" : "") + cur() + N0.format(Math.abs(v));
+  const lots = (v) => v.toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const pct = (v, d = 0) => (v * 100).toLocaleString("it-IT", { minimumFractionDigits: d, maximumFractionDigits: d }) + "%";
+  const cls = (v) => (v >= 0.5 ? "pos" : v <= -0.5 ? "neg" : "");
+  const px = (v) => "$" + N2.format(v);
+
+  // ---------- modello ----------
+  const conv = () => (S.ccy === "EUR" ? S.fx : 1);
+  const V = () => 100 / conv();
+  const mLot = (lev) => 100 * S.P0 / lev / conv();
+  function autoDeposit(N) {
+    const v = V(), spA = S.sp * v * S.LA, so = S.soA / 100 * mLot(S.levA) * S.LA;
+    return Math.floor((N * (spA + v * S.LA * S.SL) + so) / (1 + S.bonus / 100) / 5) * 5;
+  }
+  function shots(D) {   // percorso di soli SL: distanze e bruciatura
+    const v = V(), LA = S.LA, C = D * S.bonus / 100, spA = S.sp * v * LA, so = S.soA / 100 * mLot(S.levA) * LA;
+    let E = D + C, bal = D; const d = []; let burned = false;
+    for (let k = 0; k < S.N; k++) {
+      const dk = Math.min(S.SL, (E - spA - so) / (v * LA));
+      if (dk <= 0) break;
+      d.push(dk); E -= spA + v * LA * dk; bal -= spA + v * LA * dk;
+      if (dk < S.SL - 1e-9) { burned = true; break; }
+    }
+    return { d, burned, bal, Eend: E, C, spA, so };
+  }
+  function paths(D, LB, sh) {
+    const v = V(), LA = S.LA, M = sh.d.length, sp = S.sp, out = [];
+    let accA = 0, accB = 0;
+    for (let j = 0; j < M; j++) {
+      const A = accA - sh.spA + v * LA * S.TP, B = accB - v * LB[j] * (S.TP + sp);
+      out.push({ j, kind: "TP", A, B, tot: A + B });
+      accA -= sh.spA + v * LA * sh.d[j]; accB += v * LB[j] * (sh.d[j] - sp);
+    }
+    const Af = sh.burned ? Math.max(sh.bal, 0) - D : sh.bal - D;
+    out.push({ j: M, kind: sh.burned ? "BURN" : "END", A: Af, B: accB, tot: Af + accB });
+    return out;
+  }
+  function probs(sh) {
+    return sh.d.map((dk) => (S.autop ? dk / (dk + S.TP) : S.p / 100));
+  }
+  function solve(Am, b) {   // eliminazione di Gauss
+    const n = b.length, A = Am.map((r, i) => [...r, b[i]]);
+    for (let c = 0; c < n; c++) {
+      let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+      [A[c], A[p]] = [A[p], A[c]]; if (Math.abs(A[c][c]) < 1e-12) return null;
+      for (let r = 0; r < n; r++) if (r !== c) { const f = A[r][c] / A[c][c]; for (let k = c; k <= n; k++) A[r][k] -= f * A[c][k]; }
+    }
+    return A.map((r, i) => r[n] / r[i]);
+  }
+  function optimizeLB(D, sh) {
+    const v = V(), M = sh.d.length, sp = S.sp;
+    const base = paths(D, Array(M).fill(0), sh);
+    const rows = [], rhs = [];
+    for (let j = 0; j <= M; j++) {
+      const r = Array(M + 1).fill(0);
+      for (let i = 0; i < Math.min(j, M); i++) r[i] = v * (sh.d[i] - sp);
+      if (j < M) r[j] = -v * (S.TP + sp);
+      r[M] = -1; rows.push(r); rhs.push(-base[j].tot);
+    }
+    const x = solve(rows, rhs); if (!x) return null;
+    let LB = x.slice(0, M).map((l) => Math.max(0.01, Math.round(l * 100) / 100));
+    const score = (L) => Math.min(...paths(D, L, sh).map((p) => p.tot));
+    let best = score(LB), improved = true;
+    while (improved) {
+      improved = false;
+      for (let i = 0; i < M; i++) for (const dlt of [-0.01, 0.01]) {
+        const L = [...LB]; L[i] = Math.max(0.01, Math.round((L[i] + dlt) * 100) / 100);
+        const s = score(L); if (s > best + 1e-9) { best = s; LB = L; improved = true; }
+      }
+    }
+    return LB;
+  }
+  function model() {
+    if (S.autoD) S.D = autoDeposit(S.N);
+    const sh = shots(S.D);
+    if (!sh.d.length) return null;
+    const M = sh.d.length;
+    const LB = S.manual ? S.LB.slice(0, M).map((l) => l || 0.01) : optimizeLB(S.D, sh);
+    if (!LB) return null;
+    const P = paths(S.D, LB, sh), pk = probs(sh);
+    let reach = 1; P.forEach((p, j) => { if (j < M) { p.prob = reach * pk[j]; reach *= 1 - pk[j]; } else p.prob = reach; });
+    const ev = P.reduce((s, p) => s + p.prob * p.tot, 0);
+    const pEnd = P[M].prob, min = Math.min(...P.map((p) => p.tot));
+    const v = V(), mB = mLot(S.levB);
+    const lossB1 = v * LB[0] * (S.TP + S.sp);
+    let needB = 0, accB = 0;
+    for (let j = 0; j < M; j++) { needB = Math.max(needB, -(accB - v * LB[j] * (S.TP + S.sp)) + S.soB / 100 * mB * LB[j]); accB += v * LB[j] * (sh.d[j] - S.sp); }
+    const streak = Math.floor((S.DB - S.soB / 100 * mB * LB[0]) / lossB1);
+    return { sh, M, LB, P, pk, ev, pEnd, min, needB, streak, trades: P.reduce((s, p, j) => s + p.prob * Math.min(j + 1, M), 0) };
+  }
+
+  // ---------- input ----------
+  function lbInputs(M) {
+    const box = $("c-LBs"); const have = box.children.length;
+    if (have !== M) box.innerHTML = Array.from({ length: M }, (_, i) => `<div class="field"><label for="c-LB${i}">Colpo ${i + 1}</label><input id="c-LB${i}" type="number" min="0.01" step="0.01"></div>`).join("");
+    for (let i = 0; i < M; i++) { const e = $("c-LB" + i); e.disabled = !S.manual; if (document.activeElement !== e) e.value = S.LB[i] ?? 0.25; }
+  }
+  function writeInputs() {
+    $("c-ccy").value = S.ccy; $("c-N").value = S.N;
+    for (const f of NUMS) $("c-" + f).value = S[f];
+    $("c-autoD").checked = S.autoD; $("c-autop").checked = S.autop; $("c-manual").checked = S.manual;
+  }
+  function readInputs() {
+    S.ccy = $("c-ccy").value; S.N = +$("c-N").value;
+    for (const f of NUMS) { const v = parseFloat($("c-" + f).value); S[f] = Number.isFinite(v) ? v : DEF[f]; }
+    S.autoD = $("c-autoD").checked; S.autop = $("c-autop").checked; S.manual = $("c-manual").checked;
+    S.LA = Math.max(0.01, Math.round(S.LA * 100) / 100);
+    for (let i = 0; i < 4; i++) { const e = $("c-LB" + i); if (e && S.manual) { const v = parseFloat(e.value); if (Number.isFinite(v)) S.LB[i] = Math.max(0.01, Math.round(v * 100) / 100); } }
+  }
+
+  // ---------- render ----------
+  let R = null;
+  const label = (p) => p.kind === "TP" ? (p.j === 0 ? "TP al 1° colpo" : `${p.j} SL poi TP`) : p.kind === "BURN" ? `${p.j} SL: A bruciato` : `${p.j} SL: A non bruciato`;
+  function render() {
+    readInputs();
+    document.querySelectorAll(".c-cur").forEach((e) => (e.textContent = cur()));
+    $("c-D").disabled = S.autoD; $("c-p").disabled = S.autop;
+    R = model();
+    if (R) { if (!S.manual) S.LB = [...R.LB, ...S.LB.slice(R.M)].slice(0, 4); $("c-D").value = S.D; }
+    lbInputs(R ? R.M : S.N);
+    save();
+    const banner = $("c-banner");
+    if (!R) {
+      banner.hidden = false; banner.className = "banner";
+      banner.innerHTML = "<b>Con questo deposito A non può aprire il primo colpo.</b> Aumenta il deposito o riduci i lotti.";
+      $("c-kpis").innerHTML = ""; return;
+    }
+    if (S.autop) $("c-p").value = Math.round(R.pk[0] * 100);
+    const warn = [];
+    if (!R.sh.burned) warn.push(`con ${money(S.D)} A non si brucia in ${S.N} ${S.N === 1 ? "colpo" : "colpi"}: il bonus non viene consumato`);
+    if (R.sh.burned && R.M < S.N) warn.push(`A si brucia già al colpo ${R.M}, prima dei ${S.N} scelti`);
+    if (S.DB < R.needB) warn.push(`il capitale di B (${money(S.DB)}) è sotto il minimo per reggere un TP (${money(R.needB)})`);
+    if (R.min < -0.5) warn.push("almeno un esito chiude in perdita");
+    banner.hidden = warn.length === 0;
+    banner.className = "banner"; banner.innerHTML = warn.length ? "<b>Attenzione:</b> " + warn.join("; ") + "." : "";
+
+    const C = S.D * S.bonus / 100;
+    const k = [
+      ["Deposito A + bonus", `${money(S.D)} + ${money(C)}`, S.autoD ? `automatico per ${S.N} ${S.N === 1 ? "colpo" : "colpi"}` : "impostato a mano"],
+      ["Lotti A / B per colpo", `${lots(S.LA)} / ${R.LB.map(lots).join(" · ")}`, S.manual ? "B a mano" : "B ottimizzati"],
+      ["Risultato minimo del ciclo", `<span class="${cls(R.min)}">${smoney(R.min)}</span>`, "nell'esito peggiore"],
+      ["Atteso per ciclo", `<span class="${cls(R.ev)}">${smoney(R.ev)}</span>`, `${N2.format(R.trades)} colpi in media`],
+      R.sh.burned ? ["Atteso per bonus bruciato", `<span class="${cls(R.ev / R.pEnd)}">${smoney(R.ev / R.pEnd)}</span>`, `A si brucia in media ogni ${N2.format(1 / R.pEnd)} cicli`]
+                  : ["Fine senza bruciare", pct(R.pEnd), "probabilità di finire tutti i colpi in SL"],
+      ["TP di fila che B regge", Math.max(0, R.streak), `senza ricariche · minimo B ${money(R.needB)}`],
+    ];
+    $("c-kpis").innerHTML = k.map(([l, v, d]) => `<div class="kpi"><span class="label">${l}</span><span class="v">${v}</span><span class="d">${d}</span></div>`).join("");
+
+    // ordini
+    let price = S.P0;
+    $("c-orders").tHead.innerHTML = `<tr><th>Colpo</th><th class="num">Entrata</th><th>A</th><th class="num">TP A</th><th class="num">Uscita sfavorevole</th><th>B</th><th class="num">Prob. TP</th><th>Nota</th></tr>`;
+    $("c-orders").tBodies[0].innerHTML = R.sh.d.map((dk, i) => {
+      const last = i === R.M - 1, so = dk < S.SL - 1e-9;
+      const row = `<tr><td>${i + 1}°${i ? ` <span class="note">dopo ${i} SL</span>` : ""}</td><td class="num">${px(price)}</td><td><span class="dir buy">BUY</span> ${lots(S.LA)}</td><td class="num">${px(price + S.TP)}</td><td class="num">${px(price - dk)}</td><td><span class="dir sell">SELL</span> ${lots(R.LB[i])}</td><td class="num">${pct(R.pk[i])}</td><td>${so ? "stop-out di A prima dello SL: A bruciato" : last && !R.sh.burned ? "ultimo colpo: A non bruciato" : "SL pieno"}</td></tr>`;
+      price -= dk; return row;
+    }).join("");
+
+    // esiti
+    $("c-out").tHead.innerHTML = `<tr><th>Esito</th><th class="num">Probabilità</th><th class="num">Conto A</th><th class="num">Conto B</th><th class="num">Totale</th><th>Trasferimenti per ripartire</th></tr>`;
+    $("c-out").tBodies[0].innerHTML = R.P.map((p) => {
+      const pill = p.kind === "TP" ? "target" : p.kind === "BURN" ? "stop" : "done";
+      const tr = p.kind === "BURN" ? `nuovo deposito ${money(S.D)} su A (nuovo bonus); B ${smoney(p.B)}`
+        : p.A >= 0 ? `sposta ${money(p.A)} da A a B` : `sposta ${money(-p.A)} da B ad A`;
+      return `<tr><td><span class="pill ${pill}">${label(p)}</span></td><td class="num">${pct(p.prob, 1)}</td><td class="num ${cls(p.A)}">${smoney(p.A)}</td><td class="num ${cls(p.B)}">${smoney(p.B)}</td><td class="num ${cls(p.tot)}"><b>${smoney(p.tot)}</b></td><td>${tr}</td></tr>`;
+    }).join("");
+    $("c-bnote").textContent = `Conto A: variazione del capitale prelevabile, bonus escluso. Dopo un TP prelevare da A può cancellare il bonus: verifica il regolamento.`;
+
+    renderGame(); runMC();
+  }
+
+  // ---------- gioco ----------
+  let G = { k: 0, cum: 0, cycles: 0, burns: 0, log: [], seq: [] };
+  function endCycle(j) {
+    const p = R.P[Math.min(j, R.M)];
+    G.cum += p.tot; G.cycles++; if (p.kind === "BURN") G.burns++;
+    G.log.unshift({ n: G.cycles, seq: G.seq.join(" → "), ...p, cum: G.cum });
+    G.k = 0; G.seq = [];
+  }
+  function shot(tp) {
+    if (!R) return;
+    if (tp) { G.seq.push("TP"); endCycle(G.k); }
+    else { G.seq.push(R.sh.d[G.k] < S.SL - 1e-9 ? "stop-out" : "SL"); if (G.k === R.M - 1) endCycle(R.M); else G.k++; }
+    renderGame();
+  }
+  const rnd = () => shot(Math.random() < R.pk[G.k]);
+  function renderGame() {
+    if (!R) return;
+    if (G.k >= R.M) G.k = 0;
+    const v = V();
+    $("c-gstate").textContent = `Prossimo: colpo ${G.k + 1} di ${R.M} · A BUY ${lots(S.LA)} · B SELL ${lots(R.LB[G.k])}${G.seq.length ? " · finora " + G.seq.join(" → ") : ""}`;
+    const k = [["Cicli giocati", G.cycles, ""], ["Bonus bruciati", G.burns, G.burns ? `${money(S.D * S.bonus / 100)} l'uno` : ""],
+      ["Risultato cumulato", `<span class="${cls(G.cum)}">${smoney(G.cum)}</span>`, G.cycles ? `${smoney(G.cum / G.cycles)} a ciclo` : ""]];
+    $("c-gkpis").innerHTML = k.map(([l, v, d]) => `<div class="kpi"><span class="label">${l}</span><span class="v">${v}</span><span class="d">${d}</span></div>`).join("");
+    $("c-glog").tHead.innerHTML = `<tr><th class="num">Ciclo</th><th>Colpi</th><th class="num">Conto A</th><th class="num">Conto B</th><th class="num">Totale</th><th class="num">Cumulato</th></tr>`;
+    $("c-glog").tBodies[0].innerHTML = G.log.length ? G.log.slice(0, 200).map((r) => `<tr><td class="num">${r.n}</td><td>${r.seq}${r.kind === "BURN" ? ' <span class="pill stop">bruciato</span>' : ""}</td><td class="num ${cls(r.A)}">${smoney(r.A)}</td><td class="num ${cls(r.B)}">${smoney(r.B)}</td><td class="num ${cls(r.tot)}"><b>${smoney(r.tot)}</b></td><td class="num ${cls(r.cum)}">${smoney(r.cum)}</td></tr>`).join("")
+      : `<tr><td colspan="6" class="note">Premi TP o SL per giocare il primo colpo.</td></tr>`;
+  }
+
+  // ---------- Monte Carlo ----------
+  function oneRun(K) {
+    const ys = [0]; let c = 0, burns = 0, worst = Infinity;
+    for (let n = 0; n < K; n++) {
+      let j = 0; while (j < R.M && Math.random() >= R.pk[j]) j++;
+      const p = R.P[j]; c += p.tot; if (p.kind === "BURN") burns++; worst = Math.min(worst, p.tot); ys.push(c);
+    }
+    return { ys, c, burns, worst };
+  }
+  function runMC() {
+    if (!R) return;
+    const K = +$("c-K").value, runs = Array.from({ length: 1000 }, () => oneRun(K));
+    const shown = runs.slice(0, 25);
+    const W = 760, H = 260, m = { l: 66, r: 16, t: 12, b: 30 };
+    const all = shown.flatMap((r) => r.ys);
+    let y0 = Math.min(0, ...all), y1 = Math.max(0, ...all); const pad = (y1 - y0) * 0.06 || 1; y0 -= pad; y1 += pad;
+    const X = (i) => m.l + (W - m.l - m.r) * i / K, Y = (y) => m.t + (H - m.t - m.b) * (1 - (y - y0) / (y1 - y0));
+    const span = y1 - y0, s0 = span / 5, mag = 10 ** Math.floor(Math.log10(s0)), st = [1, 2, 2.5, 5, 10].map((q) => q * mag).find((q) => q >= s0);
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Risultato cumulato su ${K} cicli">`;
+    for (let t = Math.ceil(y0 / st) * st; t <= y1; t += st) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono, monospace">${smoney(t)}</text>`;
+    for (const i of [0, K / 4, K / 2, 3 * K / 4, K]) s += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono, monospace">${Math.round(i)}</text>`;
+    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--ink-2)"/>`;
+    shown.forEach((r, n) => { s += `<polyline points="${r.ys.map((y, i) => `${X(i)},${Y(y)}`).join(" ")}" fill="none" stroke="${n ? "var(--ink-2)" : "var(--accent)"}" stroke-opacity="${n ? 0.25 : 1}" stroke-width="${n ? 1 : 2.5}"/>`; });
+    s += "</svg>";
+    $("c-chart").innerHTML = s;
+    const fin = runs.map((r) => r.c).sort((a, b) => a - b), q = (x) => fin[Math.floor(x * (fin.length - 1))];
+    const mb = runs.reduce((a, r) => a + r.burns, 0) / runs.length;
+    $("c-mcstats").tHead.innerHTML = `<tr><th>Su 1.000 simulazioni da ${K} cicli</th><th class="num">Valore</th></tr>`;
+    $("c-mcstats").tBodies[0].innerHTML = [
+      ["Risultato medio", smoney(fin.reduce((a, b) => a + b, 0) / fin.length)],
+      ["Peggiore 5% / migliore 5%", `${smoney(q(0.05))} / ${smoney(q(0.95))}`],
+      ["Simulazioni in perdita", pct(fin.filter((x) => x < 0).length / fin.length, 1)],
+      ["Bonus bruciati in media", `${N2.format(mb)} (bonus incassati ${money(mb * S.D * S.bonus / 100)})`],
+    ].map(([a, b]) => `<tr><td>${a}</td><td class="num">${b}</td></tr>`).join("");
+  }
+
+  const view = $("view-colpi");
+  view.querySelector("aside").addEventListener("input", render);
+  view.querySelector("aside").addEventListener("change", render);
+  $("c-reset").addEventListener("click", () => { S = { ...DEF, LB: [...DEF.LB] }; writeInputs(); render(); });
+  $("c-gTP").addEventListener("click", () => shot(true));
+  $("c-gSL").addEventListener("click", () => shot(false));
+  $("c-gRand").addEventListener("click", rnd);
+  $("c-gCycle").addEventListener("click", () => { const n = G.cycles; while (G.cycles === n) rnd(); });
+  $("c-gReset").addEventListener("click", () => { G = { k: 0, cum: 0, cycles: 0, burns: 0, log: [], seq: [] }; renderGame(); });
+  $("c-mc").addEventListener("click", runMC);
+  $("c-K").addEventListener("change", runMC);
   writeInputs();
   render();
 })();
